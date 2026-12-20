@@ -1,13 +1,13 @@
 ---
 import { getSiteSettings } from "emdash";
-import { RecentWork } from "../components/EventGrid";
 import { HomeHero } from "../components/HomeHero";
-import { RecentProjects } from "../components/ProjectGrid";
+import { HomeContact, HomeEvents, HomeProjects } from "../components/HomeSections";
 import Base from "../layouts/Base.astro";
+import { hasPublicCv } from "../lib/cv";
 import { getEvents, toEventCards } from "../lib/portfolio";
 import { getProjects, toProjectCards } from "../lib/projects";
 import { siteImage } from "../lib/siteImages";
-import { socialLinks } from "../lib/site";
+import { EMAIL, socialLinks } from "../lib/site";
 import { person } from "../lib/structuredData";
 
 export const prerender = true;
@@ -18,21 +18,29 @@ const siteUrl = (settings.url || Astro.url.origin).replace(/\/$/, "");
 const links = socialLinks(settings.social);
 
 const events = await getEvents();
+// The strip's cards are 440px wide, or most of the screen on a phone
 const recent = await toEventCards(
   Astro,
-  events.filter((event) => event.data.featured_image).slice(0, 6)
+  events.filter((event) => event.data.featured_image).slice(0, 8),
+  { widths: [480, 640, 960], sizes: "(min-width: 36em) 440px, 80vw" },
 );
 
 const projects = await getProjects();
-const recentProjects = await toProjectCards(Astro, projects.slice(0, 6));
+const recentProjects = await toProjectCards(Astro, projects.slice(0, 4));
 
+const showCv = await hasPublicCv();
+
+// Only used for link previews of the page
 const profile = siteImage("james-bithell-profile.jpg", "140px", `Profile photo of ${name} smiling`);
-const background = siteImage("backgrounds/wales3.jpg", "100vw");
+// The photo is 4:3 and covers the hero, so it's wider than a screen that's narrower than that
+const hero = siteImage("backgrounds/stage-light.jpg", "(max-aspect-ratio: 4/3) 134vh, 100vw");
+const estuary = siteImage("backgrounds/wales3.jpg", "100vw");
 ---
 
 <Base
-  description={`${name}, based in London, United Kingdom. Contact details, CV, development portfolio and an Event Portfolio of ${events.length} live events worked on since 2014.`}
+  description={`${name}, based in London, United Kingdom. Contact details, ${showCv ? "CV, " : ""}development portfolio and an Event Portfolio of ${events.length} live events worked on since 2014.`}
   imageAlt={profile.alt}
+  fullBleed
   jsonLd={[
     {
       "@context": "https://schema.org",
@@ -46,21 +54,27 @@ const background = siteImage("backgrounds/wales3.jpg", "100vw");
     },
   ]}
 >
-  <HomeHero
-    name={name}
-    tagline={settings.tagline}
-    profile={profile}
-    background={background}
-    links={links}
-  />
-  {recentProjects.length > 0 && (
-    <RecentProjects
-      projects={recentProjects}
-      more={{ href: "/projects", label: `All ${projects.length} projects` }}
-    />
-  )}
-  <RecentWork
-    events={recent}
-    more={{ href: "/portfolio", label: `All ${events.length} events` }}
+  <HomeHero name={name} tagline={settings.tagline} background={hero} showCv={showCv} />
+  {
+    recent.length > 0 && (
+      <HomeEvents events={recent} more={{ href: "/portfolio", label: `All ${events.length} events` }} />
+    )
+  }
+  {
+    recentProjects.length > 0 && (
+      <HomeProjects
+        projects={recentProjects}
+        more={{ href: "/projects", label: `All ${projects.length} projects` }}
+      />
+    )
+  }
+  <HomeContact
+    email={EMAIL}
+    links={[
+      { href: links.linkedin, label: "LinkedIn", rel: "me" },
+      { href: links.github, label: "GitHub", rel: "me" },
+      ...(showCv ? [{ href: "/cv", label: "CV" }] : []),
+    ]}
+    background={estuary}
   />
 </Base>

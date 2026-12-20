@@ -4,17 +4,20 @@ import { Mantine } from "./Mantine";
 export function SiteFooter({
   siteTitle,
   links,
+  flush = false,
 }: {
   siteTitle: string;
   links: { href: string; label: string; rel?: string }[];
+  /** Follows the page's last section without a gap or a border, as on the home page */
+  flush?: boolean;
 }) {
   return (
     <Mantine>
       <Box
         component="footer"
         py="xl"
-        mt="xl"
-        style={{ borderTop: "1px solid var(--mantine-color-default-border)" }}
+        mt={flush ? undefined : "xl"}
+        style={flush ? undefined : { borderTop: "1px solid var(--mantine-color-default-border)" }}
       >
         <Container size="lg">
           <Group justify="space-between" gap="md">

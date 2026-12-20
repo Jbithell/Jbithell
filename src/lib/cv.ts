@@ -174,6 +174,29 @@ export async function getCv(astro: AstroLike, audience: CvAudience) {
   };
 }
 
+// Checked by every page for its header, so the answer is kept for a minute rather than queried each time
+let publicCv: { answer: Promise<boolean>; expires: number } | undefined;
+
+/** Whether the public CV has anything on it. Links to it are hidden until it does */
+export function hasPublicCv() {
+  if (!publicCv || publicCv.expires < Date.now()) {
+    const where = { where: { visibility: "public" }, limit: 1 };
+    const answer = Promise.all([
+      getEmDashCollection("experience", where),
+      getEmDashCollection("education", where),
+    ]).then((collections) =>
+      collections.some(({ entries, error }) => {
+        if (error) throw error;
+        return entries.length > 0;
+      }),
+    );
+    publicCv = { answer, expires: Date.now() + 60_000 };
+    // A failed check isn't kept
+    answer.catch(() => (publicCv = undefined));
+  }
+  return publicCv.answer;
+}
+
 /** One line per CV entry, for meta descriptions and llms.txt */
 export const cvItemSummary = ({ card }: CvItem) =>
   `${card.title}, ${card.organisation} (${card.dates})`;

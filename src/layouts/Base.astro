@@ -31,6 +31,7 @@ import { MantineStyles } from "../components/Mantine";
 import type { Crumb } from "../components/PageHeader";
 import { SiteFooter } from "../components/SiteFooter";
 import { SiteHeader } from "../components/SiteHeader";
+import { hasPublicCv } from "../lib/cv";
 import { siteImage } from "../lib/siteImages";
 import { EMAIL, socialLinks } from "../lib/site";
 import { jsonLdScript } from "../lib/structuredData";
@@ -50,6 +51,8 @@ interface Props {
   alternates?: { href: string; type: string; title?: string }[];
   /** A page that must not be indexed, such as the private CV */
   noCache?: boolean;
+  /** The page starts and ends with a full-width photo: the header is laid over the first, and the footer follows the last without a gap */
+  fullBleed?: boolean;
 }
 
 const {
@@ -62,6 +65,7 @@ const {
   content,
   alternates = [],
   noCache = false,
+  fullBleed = false,
 } = Astro.props;
 
 const settings = await getSiteSettings();
@@ -161,11 +165,16 @@ const speculationRules = {
     <MantineStyles />
     <EmDashBodyStart page={page} />
     <a class="skip-link" href="#main">Skip to content</a>
-    <SiteHeader siteTitle={siteTitle} path={Astro.url.pathname} />
+    <SiteHeader
+      siteTitle={siteTitle}
+      path={Astro.url.pathname}
+      showCv={await hasPublicCv()}
+      overlay={fullBleed}
+    />
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <SiteFooter siteTitle={siteTitle} links={footerLinks} />
+    <SiteFooter siteTitle={siteTitle} links={footerLinks} flush={fullBleed} />
     <EmDashBodyEnd page={page} />
     <script is:inline>
       (function () {

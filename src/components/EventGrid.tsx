@@ -1,5 +1,4 @@
-import { Button, Container, Group, SimpleGrid, Stack, Title } from "@mantine/core";
-import { IconArrowRight } from "@tabler/icons-react";
+import { Container, SimpleGrid, Stack, Title } from "@mantine/core";
 import { EventCard, type EventCardData } from "./EventCard";
 import { Mantine } from "./Mantine";
 import classes from "./EventGrid.module.css";
@@ -28,39 +27,6 @@ export function EventGrid({ groups }: { groups: { year: string; events: EventCar
             </section>
           ))}
         </Stack>
-      </Container>
-    </Mantine>
-  );
-}
-
-export function RecentWork({
-  events,
-  more,
-}: {
-  events: EventCardData[];
-  more: { href: string; label: string };
-}) {
-  return (
-    <Mantine>
-      <Container size="lg" component="section" py="xl" aria-labelledby="recent-work">
-        <Group justify="space-between" align="center" mb="lg">
-          <Title order={2} id="recent-work">
-            Event Portfolio
-          </Title>
-          <Button
-            component="a"
-            href={more.href}
-            variant="light"
-            rightSection={<IconArrowRight size={18} aria-hidden="true" />}
-          >
-            {more.label}
-          </Button>
-        </Group>
-        <SimpleGrid cols={{ base: 1, xs: 2, md: 3 }} spacing="lg">
-          {events.map((event) => (
-            <EventCard key={event.href} event={event} />
-          ))}
-        </SimpleGrid>
       </Container>
     </Mantine>
   );

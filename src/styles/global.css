@@ -56,3 +56,8 @@ astro-static-slot {
     display: none !important;
   }
 }
+
+:root {
+  /* Height of the home page's hero photo, which its header is laid over (see SiteHeader.module.css) */
+  --home-hero-height: min(100svh, 56rem);
+}

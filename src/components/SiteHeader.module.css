@@ -28,3 +28,64 @@
     display: none;
   }
 }
+
+/*
+ * The home page's header sits over the hero photo. Its colours are custom properties, registered
+ * so they can be animated, which the links and toggle pick up from SiteHeader.tsx
+ */
+@property --header-fg {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #fff;
+}
+
+@property --header-bg {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --header-border {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+.overlay {
+  --header-fg: #fff;
+  --header-bg: transparent;
+  --header-border: transparent;
+  --header-hover: color-mix(in srgb, var(--header-fg) 14%, transparent);
+  --header-outline: color-mix(in srgb, var(--header-fg) 45%, transparent);
+
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 100;
+  border-bottom-color: var(--header-border);
+  background: var(--header-bg);
+  color: var(--header-fg);
+
+  & .brand {
+    color: var(--header-fg);
+  }
+
+  /* Where scroll-driven animations are supported, it stays put and turns solid as the hero leaves */
+  @supports (animation-timeline: scroll()) {
+    position: fixed;
+    animation: solidify linear both;
+    animation-timeline: scroll(root);
+    animation-range: calc(var(--home-hero-height) - 12rem) calc(var(--home-hero-height) - 5rem);
+  }
+
+  @media print {
+    animation: none;
+  }
+}
+
+@keyframes solidify {
+  to {
+    --header-fg: var(--mantine-color-text);
+    --header-bg: var(--mantine-color-body);
+    --header-border: var(--mantine-color-default-border);
+  }
+}

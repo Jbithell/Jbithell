@@ -33,7 +33,12 @@ export async function getEvents(filter?: { taxonomy: Taxonomy; term: string }) {
 export const getTerms = (taxonomy: Taxonomy) =>
   getTaxonomyTerms(taxonomy, { includeCounts: true });
 
-export function toEventCards(astro: AstroLike, entries: EventEntry[]): Promise<EventCardData[]> {
+export function toEventCards(
+  astro: AstroLike,
+  entries: EventEntry[],
+  /** The widths to resize each photo to, and the size it's displayed at. Defaults to the grid's */
+  image = { widths: CARD_WIDTHS, sizes: CARD_SIZES },
+): Promise<EventCardData[]> {
   return Promise.all(
     entries.map(async (entry) => ({
       href: eventPath(entry),
@@ -43,10 +48,7 @@ export function toEventCards(astro: AstroLike, entries: EventEntry[]): Promise<E
       year: eventYear(entry.data),
       roles: eventRoles(entry.data).map((role) => role.label),
       venue: entry.data.venue,
-      image: await cmsImage(astro, entry.data.featured_image, {
-        widths: CARD_WIDTHS,
-        sizes: CARD_SIZES,
-      }),
+      image: await cmsImage(astro, entry.data.featured_image, image),
     })),
   );
 }

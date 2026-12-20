@@ -1,27 +1,24 @@
-import { Avatar, Button, Container, Group, Paper, Stack, Text, Title } from "@mantine/core";
-import {
-  IconBrandGithub,
-  IconCode,
-  IconFileCv,
-  IconMail,
-  IconMasksTheater,
-} from "@tabler/icons-react";
+import { Container } from "@mantine/core";
 import type { ResponsiveImage } from "../lib/images";
 import { Mantine } from "./Mantine";
 import classes from "./HomeHero.module.css";
 
+const links = [
+  { href: "/portfolio", label: "Event Portfolio", style: classes.filled },
+  { href: "/projects", label: "Projects Portfolio", style: classes.outline },
+  { href: "/cv", label: "CV", style: classes.plain },
+  { href: "/contact", label: "Contact", style: classes.plain },
+];
+
+/** A full-height photo with the site's name over it. The site header is laid over the top of it */
 export function HomeHero({
   name,
   tagline,
-  profile,
   background,
-  links,
 }: {
   name: string;
   tagline?: string;
-  profile: ResponsiveImage;
   background: ResponsiveImage;
-  links: { linkedin: string; github: string };
 }) {
   return (
     <Mantine>
@@ -37,83 +34,23 @@ export function HomeHero({
           fetchPriority="high"
           decoding="async"
         />
-        <Container size="lg">
-          <Paper withBorder shadow="md" p="xl" maw={420} mx="auto" className={classes.card}>
-            <Stack align="center" gap={0}>
-              <Avatar
-                src={profile.src}
-                imageProps={{
-                  srcSet: profile.srcSet,
-                  sizes: profile.sizes,
-                  width: 140,
-                  height: 140,
-                  fetchPriority: "high",
-                }}
-                size={140}
-                radius={140}
-                alt={profile.alt}
-              />
-              <Title order={1} id="hero-title" mt="md" ta="center">
-                {name}
-              </Title>
-              {tagline && (
-                <Text c="dimmed" ta="center">
-                  {tagline}
-                </Text>
-              )}
-            </Stack>
-            <Stack gap="xs" mt="lg">
-              <Button
-                component="a"
-                href="/portfolio"
-                size="md"
-                justify="space-between"
-                rightSection={<IconMasksTheater size={20} aria-hidden="true" />}
-              >
-                Event Portfolio
-              </Button>
-              <Button
-                component="a"
-                href="/projects"
-                size="md"
-                justify="space-between"
-                rightSection={<IconCode size={20} aria-hidden="true" />}
-              >
-                Projects Portfolio
-              </Button>
-              <Button
-                component="a"
-                href="/contact"
-                size="md"
-                variant="default"
-                justify="space-between"
-                rightSection={<IconMail size={20} aria-hidden="true" />}
-              >
-                Contact
-              </Button>
-              <Group grow gap="xs">
-                <Button
-                  component="a"
-                  href="/cv"
-                  size="md"
-                  variant="default"
-                  leftSection={<IconFileCv size={20} aria-hidden="true" />}
-                >
-                  CV
-                </Button>
-                <Button
-                  component="a"
-                  href={links.github}
-                  rel="me"
-                  size="md"
-                  variant="default"
-                  leftSection={<IconBrandGithub size={20} aria-hidden="true" />}
-                >
-                  GitHub
-                </Button>
-              </Group>
-            </Stack>
-          </Paper>
+        <Container size="lg" className={classes.content}>
+          <p className={classes.kicker}>
+            Live events &amp; software{tagline && ` · ${tagline}`}
+          </p>
+          <h1 id="hero-title" className={classes.name}>
+            {/* One word per line */}
+            {name.split(" ").map((word, i) => (
+              <span key={i}>{word} </span>
+            ))}
+          </h1>
+          <nav aria-label="Sections" className={classes.links}>
+            {links.map((link) => (
+              <a key={link.href} href={link.href} className={`${classes.link} ${link.style}`}>
+                {link.label}
+              </a>
+            ))}
+          </nav>
         </Container>
       </section>
     </Mantine>

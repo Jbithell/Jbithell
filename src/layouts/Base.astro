@@ -50,6 +50,8 @@ interface Props {
   alternates?: { href: string; type: string; title?: string }[];
   /** A page that must not be indexed, such as the private CV */
   noCache?: boolean;
+  /** The page starts and ends with a full-width photo: the header is laid over the first, and the footer follows the last without a gap */
+  fullBleed?: boolean;
 }
 
 const {
@@ -62,6 +64,7 @@ const {
   content,
   alternates = [],
   noCache = false,
+  fullBleed = false,
 } = Astro.props;
 
 const settings = await getSiteSettings();
@@ -161,11 +164,11 @@ const speculationRules = {
     <MantineStyles />
     <EmDashBodyStart page={page} />
     <a class="skip-link" href="#main">Skip to content</a>
-    <SiteHeader siteTitle={siteTitle} path={Astro.url.pathname} />
+    <SiteHeader siteTitle={siteTitle} path={Astro.url.pathname} overlay={fullBleed} />
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <SiteFooter siteTitle={siteTitle} links={footerLinks} />
+    <SiteFooter siteTitle={siteTitle} links={footerLinks} flush={fullBleed} />
     <EmDashBodyEnd page={page} />
     <script is:inline>
       (function () {

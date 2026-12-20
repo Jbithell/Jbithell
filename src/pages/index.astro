@@ -1,13 +1,19 @@
 ---
 import { getSiteSettings } from "emdash";
-import { RecentWork } from "../components/EventGrid";
 import { HomeHero } from "../components/HomeHero";
-import { RecentProjects } from "../components/ProjectGrid";
+import {
+  HomeContact,
+  HomeEvents,
+  HomeProjects,
+  HomeStats,
+  type HomeStat,
+} from "../components/HomeSections";
 import Base from "../layouts/Base.astro";
+import { eventYear } from "../lib/events";
 import { getEvents, toEventCards } from "../lib/portfolio";
 import { getProjects, toProjectCards } from "../lib/projects";
 import { siteImage } from "../lib/siteImages";
-import { socialLinks } from "../lib/site";
+import { EMAIL, socialLinks } from "../lib/site";
 import { person } from "../lib/structuredData";
 
 export const prerender = true;
@@ -18,21 +24,38 @@ const siteUrl = (settings.url || Astro.url.origin).replace(/\/$/, "");
 const links = socialLinks(settings.social);
 
 const events = await getEvents();
+// The strip's cards are 440px wide, or most of the screen on a phone
 const recent = await toEventCards(
   Astro,
-  events.filter((event) => event.data.featured_image).slice(0, 6)
+  events.filter((event) => event.data.featured_image).slice(0, 8),
+  { widths: [480, 640, 960], sizes: "(min-width: 36em) 440px, 80vw" },
 );
 
 const projects = await getProjects();
-const recentProjects = await toProjectCards(Astro, projects.slice(0, 6));
+const recentProjects = await toProjectCards(Astro, projects.slice(0, 4));
 
-const profile = siteImage("james-bithell-profile.jpg", "140px", `Profile photo of ${name} smiling`);
-const background = siteImage("backgrounds/wales3.jpg", "100vw");
+// Events are sorted newest first
+const firstEvent = events[events.length - 1];
+const venues = new Set(events.map((event) => event.data.venue?.trim()).filter(Boolean));
+const stats: HomeStat[] = [
+  { label: "live events", value: events.length, countUp: true },
+  ...(firstEvent
+    ? [{ label: "in live events since", value: Number(eventYear(firstEvent.data)) }]
+    : []),
+  { label: "venues", value: venues.size, countUp: true },
+  { label: "projects", value: projects.length, countUp: true },
+].filter((stat) => stat.value > 0);
+
+const profile = siteImage("james-bithell-profile.jpg", "64px", `Profile photo of ${name} smiling`);
+// The photo is 4:3 and covers the hero, so it's wider than a screen that's narrower than that
+const hero = siteImage("backgrounds/stage-light.jpg", "(max-aspect-ratio: 4/3) 134vh, 100vw");
+const estuary = siteImage("backgrounds/wales3.jpg", "100vw");
 ---
 
 <Base
   description={`${name}, based in London, United Kingdom. Contact details, CV, development portfolio and an Event Portfolio of ${events.length} live events worked on since 2014.`}
   imageAlt={profile.alt}
+  fullBleed
   jsonLd={[
     {
       "@context": "https://schema.org",
@@ -46,21 +69,68 @@ const background = siteImage("backgrounds/wales3.jpg", "100vw");
     },
   ]}
 >
-  <HomeHero
+  <HomeHero name={name} tagline={settings.tagline} background={hero} />
+  {stats.length > 0 && <HomeStats stats={stats} />}
+  <script is:inline>
+    // Counts the stats up from zero as they scroll into view. Runs before they're first painted,
+    // and leaves the numbers as rendered without JavaScript or with reduced motion
+    (function () {
+      if (!("IntersectionObserver" in window)) return;
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      var observer = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            observer.unobserve(entry.target);
+            var counter = entry.target.lastChild;
+            var target = Number(entry.target.firstChild.textContent);
+            var start = performance.now();
+            (function tick(now) {
+              var progress = Math.min((now - start) / 1200, 1);
+              // Ease out, so it slows as it reaches the number
+              counter.textContent = Math.round(target * (1 - Math.pow(1 - progress, 3)));
+              if (progress < 1) requestAnimationFrame(tick);
+            })(start);
+          });
+        },
+        { threshold: 0.6 }
+      );
+      document.querySelectorAll("[data-count-up]").forEach(function (stat) {
+        // Screen readers keep the real number, and the one that counts up is hidden from them
+        var value = document.createElement("span");
+        value.textContent = stat.textContent;
+        value.style.cssText =
+          "position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap";
+        var counter = document.createElement("span");
+        counter.setAttribute("aria-hidden", "true");
+        counter.textContent = "0";
+        stat.replaceChildren(value, counter);
+        observer.observe(stat);
+      });
+    })();
+  </script>
+  {
+    recent.length > 0 && (
+      <HomeEvents events={recent} more={{ href: "/portfolio", label: `All ${events.length} events` }} />
+    )
+  }
+  {
+    recentProjects.length > 0 && (
+      <HomeProjects
+        projects={recentProjects}
+        more={{ href: "/projects", label: `All ${projects.length} projects` }}
+      />
+    )
+  }
+  <HomeContact
     name={name}
-    tagline={settings.tagline}
+    email={EMAIL}
+    links={[
+      { href: links.linkedin, label: "LinkedIn", rel: "me" },
+      { href: links.github, label: "GitHub", rel: "me" },
+      { href: "/cv", label: "CV" },
+    ]}
     profile={profile}
-    background={background}
-    links={links}
-  />
-  {recentProjects.length > 0 && (
-    <RecentProjects
-      projects={recentProjects}
-      more={{ href: "/projects", label: `All ${projects.length} projects` }}
-    />
-  )}
-  <RecentWork
-    events={recent}
-    more={{ href: "/portfolio", label: `All ${events.length} events` }}
+    background={estuary}
   />
 </Base>

@@ -38,9 +38,7 @@ export function HomeHero({
           decoding="async"
         />
         <Container size="lg" className={classes.content}>
-          <p className={classes.kicker}>
-            Live events &amp; software{tagline && ` · ${tagline}`}
-          </p>
+          {tagline && <p className={classes.kicker}>{tagline}</p>}
           <h1 id="hero-title" className={classes.name}>
             {/* One word per line */}
             {name.split(" ").map((word, i) => (

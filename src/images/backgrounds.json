@@ -1,23 +1,23 @@
 {
   "backgrounds/stage-light.jpg": {
-    "width": 2000,
-    "height": 1500,
+    "width": 2560,
+    "height": 1920,
     "variants": [
       {
-        "src": "/images/backgrounds/stage-light-768.84d6fea3.webp",
+        "src": "/images/backgrounds/stage-light-768.f9b89ee9.webp",
         "width": 768
       },
       {
-        "src": "/images/backgrounds/stage-light-1280.a2ecc7c5.webp",
+        "src": "/images/backgrounds/stage-light-1280.729b865f.webp",
         "width": 1280
       },
       {
-        "src": "/images/backgrounds/stage-light-1920.dbedc759.webp",
+        "src": "/images/backgrounds/stage-light-1920.2378c710.webp",
         "width": 1920
       },
       {
-        "src": "/images/backgrounds/stage-light-2000.05273b52.webp",
-        "width": 2000
+        "src": "/images/backgrounds/stage-light-2560.eaf252db.webp",
+        "width": 2560
       }
     ]
   },

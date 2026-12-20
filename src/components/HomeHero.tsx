@@ -15,10 +15,13 @@ export function HomeHero({
   name,
   tagline,
   background,
+  showCv,
 }: {
   name: string;
   tagline?: string;
   background: ResponsiveImage;
+  /** Whether to link to the CV, which is left out while it has nothing on it */
+  showCv: boolean;
 }) {
   return (
     <Mantine>
@@ -45,11 +48,13 @@ export function HomeHero({
             ))}
           </h1>
           <nav aria-label="Sections" className={classes.links}>
-            {links.map((link) => (
-              <a key={link.href} href={link.href} className={`${classes.link} ${link.style}`}>
-                {link.label}
-              </a>
-            ))}
+            {links
+              .filter((link) => showCv || link.href !== "/cv")
+              .map((link) => (
+                <a key={link.href} href={link.href} className={`${classes.link} ${link.style}`}>
+                  {link.label}
+                </a>
+              ))}
           </nav>
         </Container>
       </section>

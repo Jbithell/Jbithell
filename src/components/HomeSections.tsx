@@ -25,33 +25,6 @@ function SectionHead({ id, title, more }: { id: string; title: string; more: Mor
   );
 }
 
-export interface HomeStat {
-  label: string;
-  value: number;
-  /** Counts up from zero when it scrolls into view (see the script in index.astro) */
-  countUp?: boolean;
-}
-
-/** Headline numbers, drawn from the portfolios */
-export function HomeStats({ stats }: { stats: HomeStat[] }) {
-  return (
-    <Mantine>
-      <section className={classes.stats} aria-label="At a glance">
-        <Container size="lg">
-          <dl className={`${classes.statList} ${classes.reveal}`}>
-            {stats.map((stat) => (
-              <div key={stat.label} className={classes.stat}>
-                <dt>{stat.label}</dt>
-                <dd data-count-up={stat.countUp ? "" : undefined}>{stat.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </Container>
-      </section>
-    </Mantine>
-  );
-}
-
 /** The most recent events with a photo, as a strip that scrolls sideways off the edge of the page */
 export function HomeEvents({ events, more }: { events: EventCardData[]; more: MoreLink }) {
   return (
@@ -147,16 +120,12 @@ export function HomeProjects({ projects, more }: { projects: ProjectCardData[]; 
 
 /** Closes the page with contact details over a photo */
 export function HomeContact({
-  name,
   email,
   links,
-  profile,
   background,
 }: {
-  name: string;
   email: string;
   links: { href: string; label: string; rel?: string }[];
-  profile: ResponsiveImage;
   background: ResponsiveImage;
 }) {
   return (
@@ -174,19 +143,6 @@ export function HomeContact({
           decoding="async"
         />
         <Container size="lg" className={classes.reveal}>
-          <p className={classes.person}>
-            <img
-              src={profile.src}
-              srcSet={profile.srcSet}
-              sizes={profile.sizes}
-              width={64}
-              height={64}
-              alt={profile.alt}
-              loading="lazy"
-              decoding="async"
-            />
-            {name}
-          </p>
           <h2 id="get-in-touch" className={classes.contactHeading}>
             Get in touch
           </h2>

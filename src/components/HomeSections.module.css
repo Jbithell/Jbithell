@@ -70,47 +70,6 @@
   line-height: 1.45;
 }
 
-/* Stats */
-
-.stats {
-  border-bottom: 1px solid var(--mantine-color-default-border);
-  background: light-dark(var(--mantine-color-white), var(--mantine-color-dark-6));
-  padding-block: calc(var(--mantine-spacing-xl) * 1.75);
-}
-
-.statList {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--mantine-spacing-xl) var(--mantine-spacing-lg);
-  margin: 0;
-
-  @media (min-width: $mantine-breakpoint-sm) {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
-.stat {
-  /* The number comes second in the markup, as the description of its label, but reads first */
-  display: flex;
-  flex-direction: column-reverse;
-  justify-content: flex-end;
-  gap: var(--mantine-spacing-xs);
-
-  & dt {
-    color: var(--mantine-color-dimmed);
-    line-height: 1.35;
-  }
-
-  & dd {
-    margin: 0;
-    font-size: clamp(2.75rem, 1.9rem + 3.6vw, 4.5rem);
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
-    line-height: 1;
-    letter-spacing: -0.03em;
-  }
-}
-
 /* Recent events */
 
 .events {
@@ -118,19 +77,24 @@
 }
 
 .strip {
-  /* Lines the first card up with the page's container, and lets the rest run off the right edge */
+  /*
+   * Starts in line with the page's container and runs off the right edge. It's inset with a margin
+   * rather than padding, so its scrollbar starts at the first card too
+   */
   --strip-inset: max(
     var(--mantine-spacing-md),
     calc((100% - 71.25rem) / 2 + var(--mantine-spacing-md))
   );
+  /* Room for a card's focus outline, which the strip would otherwise clip */
+  --strip-outline: 0.375rem;
 
   display: flex;
   gap: var(--mantine-spacing-lg);
-  margin: 0;
-  padding: 0.25rem var(--strip-inset) var(--mantine-spacing-md);
+  margin: 0 0 0 calc(var(--strip-inset) - var(--strip-outline));
+  padding: var(--strip-outline) var(--strip-inset) var(--mantine-spacing-md) var(--strip-outline);
   overflow-x: auto;
   list-style: none;
-  scroll-padding-inline: var(--strip-inset);
+  scroll-padding-inline-start: var(--strip-outline);
   scroll-snap-type: x proximity;
   scrollbar-width: thin;
 }
@@ -306,19 +270,6 @@
 
   @media print {
     display: none;
-  }
-}
-
-.person {
-  display: flex;
-  align-items: center;
-  gap: var(--mantine-spacing-sm);
-  margin: 0 0 var(--mantine-spacing-lg);
-  font-weight: 600;
-
-  & img {
-    border: 2px solid #fff;
-    border-radius: 50%;
   }
 }
 

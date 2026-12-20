@@ -26,13 +26,12 @@ export const GET: APIRoute = async (context) => {
   ];
   return markdownResponse(`# ${name}
 
-> Personal website of ${name}, based in London, United Kingdom, with contact details, CV, a Projects Portfolio of software and hardware projects and an Event Portfolio of ${events.length} live events worked on since 2014.
+> Personal website of ${name}, based in London, United Kingdom, with contact details, ${cvLines.length ? "CV, " : ""}a Projects Portfolio of software and hardware projects and an Event Portfolio of ${events.length} live events worked on since 2014.
 
 Every event page is also available as Markdown by adding \`.md\` to its URL. [llms-full.txt](${siteUrl}/llms-full.txt) has every event in one file.
 
 - Email: ${EMAIL}
-- [Contact](${siteUrl}/contact): Contact details
-- [CV](${siteUrl}/cv): Experience, education and volunteering
+- [Contact](${siteUrl}/contact): Contact details${cvLines.length ? `\n- [CV](${siteUrl}/cv): Experience, education and volunteering` : ""}
 - [LinkedIn](${links.linkedin})
 - [GitHub](${links.github})
 - [Sitemap](${siteUrl}/sitemap.xml)

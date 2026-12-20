@@ -28,10 +28,13 @@ const overlayToggle = {
 export function SiteHeader({
   siteTitle,
   path,
+  showCv = true,
   overlay = false,
 }: {
   siteTitle: string;
   path: string;
+  /** Whether to link to the CV, which is left out while it has nothing on it */
+  showCv?: boolean;
   /** Sits over the top of the page's hero photo, turning solid once it's scrolled past */
   overlay?: boolean;
 }) {
@@ -51,7 +54,9 @@ export function SiteHeader({
               </Box>
             </Anchor>
             <Group gap={2} wrap="nowrap" component="nav" aria-label="Main">
-              {links.map((link) => {
+              {links
+                .filter((link) => showCv || link.href !== "/cv")
+                .map((link) => {
                 const current = path === link.href || path.startsWith(link.href + "/");
                 return (
                   <Button

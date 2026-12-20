@@ -31,6 +31,7 @@ import { MantineStyles } from "../components/Mantine";
 import type { Crumb } from "../components/PageHeader";
 import { SiteFooter } from "../components/SiteFooter";
 import { SiteHeader } from "../components/SiteHeader";
+import { hasPublicCv } from "../lib/cv";
 import { siteImage } from "../lib/siteImages";
 import { EMAIL, socialLinks } from "../lib/site";
 import { jsonLdScript } from "../lib/structuredData";
@@ -164,7 +165,12 @@ const speculationRules = {
     <MantineStyles />
     <EmDashBodyStart page={page} />
     <a class="skip-link" href="#main">Skip to content</a>
-    <SiteHeader siteTitle={siteTitle} path={Astro.url.pathname} overlay={fullBleed} />
+    <SiteHeader
+      siteTitle={siteTitle}
+      path={Astro.url.pathname}
+      showCv={await hasPublicCv()}
+      overlay={fullBleed}
+    />
     <main id="main" tabindex="-1">
       <slot />
     </main>

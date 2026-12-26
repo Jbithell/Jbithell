@@ -1,7 +1,7 @@
 {
   "extends": "astro/tsconfigs/strict",
-  "include": [".astro/types.d.ts", "emdash-env.d.ts", "worker-configuration.d.ts", "**/*"],
-  "exclude": ["dist", "images"],
+  "include": [".astro/types.d.ts", "emdash-env.d.ts", ".cloudflare/types/index.d.ts", "**/*"],
+  "exclude": ["images"],
   "compilerOptions": {
     "jsx": "react-jsx",
     "jsxImportSource": "react",

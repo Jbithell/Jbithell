@@ -38,50 +38,62 @@ The old `/events` URLs permanently redirect to the new ones. The mapping is in [
 
 ## Development
 
-Requires Node.js 22.16 or later.
+Requires Node.js 22.19 or later. The project uses [`cf`](https://developers.cloudflare.com/cf/), the Cloudflare CLI, which runs Astro and reads the Worker's settings and bindings from [cloudflare.config.ts](cloudflare.config.ts). It's installed with the project, so run other commands with `npx cf`.
 
 ```bash
 npm install
 npm run dev
 ```
 
-The site runs at http://localhost:4321 with a local D1 database and R2 bucket in `.wrangler/state`. On a fresh database, open http://localhost:4321/_emdash/api/setup/dev-bypass?redirect=/_emdash/admin to apply the seed's content model and sign in as a development admin without a passkey.
+The site runs at http://localhost:4321 with a local D1 database and R2 bucket in `.cloudflare/state`. On a fresh database, open http://localhost:4321/_emdash/api/setup/dev-bypass?redirect=/_emdash/admin to apply the seed's content model and sign in as a development admin without a passkey.
 
-- `npm run build` prerenders the site from the local database, so load the seed with the dev bypass above first. Photos are linked from the local media library at full size, as only Workers Builds can download them from the public bucket to resize them.
-- `npm run preview` builds the site and serves it at http://localhost:8787 as it's served in production, for checking performance with Lighthouse.
-- `npm run typecheck` generates the Worker types and checks the TypeScript and Astro files.
+- `npm run build` prerenders the site from the local database, so load the seed with the dev bypass above first. Photos are linked from the local media library at full size, as only Workers Builds can download them from the public bucket to resize them. The build is written to `.cloudflare/output`.
+- `npm run preview` builds the site and serves it at http://localhost:4321 as it's served in production, for checking performance with Lighthouse.
+- `npm run typecheck` generates the Worker types in `.cloudflare/types` and checks the TypeScript and Astro files.
+- Only `npm run dev` migrates the local database, so run it once after updating EmDash. Until then `npm run build` fails, reporting that database migrations are pending.
 - Passkeys only work on the production domain, so sign in locally with the dev bypass above, or put `EMDASH_SITE_URL=http://localhost:4321` in a `.dev.vars` file before running setup.
 - `npm run images` regenerates the site's own images (profile photo, background, icons) from `./images`. Portfolio photos live in EmDash's media library instead.
 - `emdash-env.d.ts` is regenerated from the content model whenever the dev server starts.
 
 ## Deploying
 
-Workers Builds builds and deploys every push to `main`, and every publish in EmDash. To set it up, in the Cloudflare dashboard under **Workers & Pages > jbithellcom > Settings**:
+Workers Builds builds and deploys every push to `main`, and every publish in EmDash. Nothing is built or deployed by GitHub Actions, which only check pull requests for secrets and spelling. The commands it runs are in [workers-builds.ts](workers-builds.ts):
 
-1. Under **Builds**, connect this repository with the build command `npm run build` and the deploy command `npx wrangler deploy`.
-2. Under **Builds > Variables and secrets**, add a `CLOUDFLARE_API_TOKEN` secret, so the build can read the production D1 database (`remote` in `wrangler.jsonc`). Create a custom token under **My Profile > API Tokens** for this account only, with permission to edit Workers and read D1 (wrangler connects by uploading a temporary preview Worker with the database bound). The account and database IDs are in `wrangler.jsonc`, so it needs nothing else. If the token or its permissions are wrong, the build fails rather than deploying an empty site.
+| Setting | Command | What it does |
+| --- | --- | --- |
+| Build command | None | Both commands below build the site themselves |
+| Deploy command | `npm run ci:deploy` | For `main`. Applies EmDash's database migrations to the production database, prerenders the site from it, deploys it, then checks that the database matches |
+| Preview command | `npm run ci:preview` | For other branches. Builds the branch and deploys it as a [Preview](https://developers.cloudflare.com/workers/previews/), with its own URL |
+
+Only the deploy command migrates the database. Previews share the production database, so a branch that needs a migration, such as one updating EmDash, can't be previewed until it's merged: its build stops rather than migrating production. The Worker never migrates the database itself (`migrations` in `astro.config.mjs`), and answers 503 while migrations are pending.
+
+To set it up, in the Cloudflare dashboard under **Workers & Pages > jbithellcom > Settings**:
+
+1. Under **Builds**, connect this repository and enter the commands above, leaving the build command empty.
+2. Under **Builds > Variables and secrets**, add a `CLOUDFLARE_API_TOKEN` secret, so the build can migrate and read the production D1 database (`DB` in `cloudflare.config.ts`). Create a custom token under **My Profile > API Tokens** for this account only, with permission to edit Workers and edit D1 (the build reads the database by uploading a temporary preview Worker with it bound). The account and database IDs are in `cloudflare.config.ts`, so it needs nothing else. If the token or its permissions are wrong, the build fails rather than deploying an empty site.
 3. Under **Builds > Deploy Hooks**, create a hook for `main`, then save its URL as a Worker secret, so publishing rebuilds the site:
 
    ```bash
-   npx wrangler secret put DEPLOY_HOOK_URL
+   npx cf workers secrets update DEPLOY_HOOK_URL --worker jbithellcom
    ```
 
 4. Under **R2 > jbithellcom-media > Settings**, add the custom domain `media.jbithell.com`. Workers Builds downloads photos from there to resize them, and the site links to the resized copies. If you use another domain, change `MEDIA_URL` in `astro.config.mjs`.
 5. Under the jbithell.com zone's **Rules > Redirect Rules**, redirect www to the apex domain: create a rule from the **Redirect from WWW to root** template. Prerendered pages are served before the Worker runs, so `src/outer-middleware.ts` only redirects the rest.
 
-`npm run deploy` builds and deploys from your machine instead, but from the local database, so don't use it for production.
+`npm run deploy` builds and deploys from your machine instead (sign in first with `npx cf auth login`), but from the local database and without migrating the production one, so don't use it for production.
 
-The first deploy creates the `jbithellcom` D1 database and `jbithellcom-media` R2 bucket. The build needs content to prerender, so on a new environment deploy once with `npm run deploy`, then open https://jbithell.com/_emdash/admin to run the setup wizard **on the production domain** (passkeys are tied to the domain they're created on):
+On a new environment, create the D1 database with `npx cf d1 create --name jbithellcom`, put its ID in `cloudflare.config.ts` and its fingerprint in `workers-builds.ts`, then run `npx emdash migrate --cloudflare-config cloudflare.config.ts` to create its tables. The first deploy creates the `jbithellcom-media` R2 bucket. The build needs content to prerender, so deploy once with `npm run deploy`, then open https://jbithell.com/_emdash/admin to run the setup wizard **on the production domain** (passkeys are tied to the domain they're created on):
 
 1. Enter your email and register a passkey. [seed/seed.json](seed/seed.json) only holds the content model, so the site starts empty.
 2. To restore content, import a backup made with `npx emdash site export` using `npx emdash site import`.
 
 Notes:
 
-- The Worker serves jbithell.com and www.jbithell.com as custom domains (`routes` in `wrangler.jsonc`), and www redirects to jbithell.com (the Redirect Rule above and `src/outer-middleware.ts`). The production `workers.dev` address is turned off. Preview URLs stay on for each version and branch, and use the production D1 database and R2 bucket, so publishing in a preview's admin changes the live site. `EMDASH_SITE_URL` pins sign-in to https://jbithell.com, so set up and edit content there.
-- The Worker runs next to the D1 primary (`placement` in `wrangler.jsonc`), set to London (`aws:eu-west-2`) for a database in Western Europe. Check the database's location under **Storage & databases > D1** in the dashboard and change the region if it's elsewhere. Don't enable D1 read replicas alongside this.
+- The Worker serves jbithell.com and www.jbithell.com as custom domains (`domains` in `cloudflare.config.ts`), and www redirects to jbithell.com (the Redirect Rule above and `src/outer-middleware.ts`). The production `workers.dev` address is turned off. Previews of other branches use the production D1 database and R2 bucket, so publishing in a preview's admin changes the live site. `EMDASH_SITE_URL` pins sign-in to https://jbithell.com, so set up and edit content there.
+- The Worker runs next to the D1 primary (`placement` in `cloudflare.config.ts`), set to London (`aws:eu-west-2`) for a database in Western Europe. Check the database's location under **Storage & databases > D1** in the dashboard and change the region if it's elsewhere. Don't enable D1 read replicas alongside this.
 - Pages the Worker renders, such as the 404 page and the admin, can exceed Workers Free's [10 ms CPU limit](https://developers.cloudflare.com/workers/platform/limits/#cpu-time) and fail with "Worker exceeded CPU time limit". Add any new public page as a prerendered page (`export const prerender = true`).
-- `EMDASH_ENCRYPTION_KEY` only protects plugin secrets. Before adding a plugin that stores secrets, set it with `npx emdash secrets generate` and `npx wrangler secret put EMDASH_ENCRYPTION_KEY`, and keep a copy.
+- `EMDASH_ENCRYPTION_KEY` only protects plugin secrets. Before adding a plugin that stores secrets, set it with `npx emdash secrets generate` and `npx cf workers secrets update EMDASH_ENCRYPTION_KEY --worker jbithellcom`, and keep a copy.
+- Updating EmDash can add database migrations, which the next build of `main` applies before deploying. They can't be undone by deploying an older version, so check the [release notes](https://docs.emdashcms.com/deployment/updating/) first. D1's [Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/) can restore the database to how it was before a build.
 - Headers for the prerendered pages, such as the security headers, are set in `public/_headers`, as `src/middleware.ts` only runs for pages the Worker renders.
 - Photos are resized with sharp while building (`imageService: "compile"` in `astro.config.mjs`). The Cloudflare Images binding only resizes images in the admin.
 

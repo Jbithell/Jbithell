@@ -18,8 +18,8 @@ export default defineConfig({
   adapter: cloudflare({
     // Resize images with sharp while building, rather than through the Worker on each request
     imageService: "compile",
-    // Read the production D1 database (see `remote` in wrangler.jsonc) only in Workers Builds, so
-    // local builds and `npm run dev` use the local database
+    // Read the production D1 database (see `dev.remote` in cloudflare.config.ts) only in Workers
+    // Builds, so local builds and `npm run dev` use the local database
     remoteBindings: !!process.env.WORKERS_CI,
   }),
   // /portfolio/x.html rather than /portfolio/x/index.html, so pages are served without a trailing slash
@@ -43,6 +43,11 @@ export default defineConfig({
     react(),
     emdash({
       database: d1({ binding: "DB", session: "auto", coalesce: true }),
+      // Workers Builds applies EmDash's database migrations before it builds and deploys (see
+      // workers-builds.ts), so the Worker only checks for them, and answers 503 while any are
+      // pending rather than migrating the production database itself. `npm run dev` still migrates
+      // the local database
+      migrations: { runtime: "check", dev: "auto" },
       // Locally, media is served by the Worker from the local bucket instead, without being resized
       storage: r2({ binding: "MEDIA", publicUrl: process.env.WORKERS_CI ? MEDIA_URL : undefined }),
       // Keeps public HTML identical for every visitor, so it can be prerendered

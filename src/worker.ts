@@ -4,6 +4,6 @@ export { PluginBridge };
 
 export default {
   ...handler,
-  // Runs scheduled publishing and maintenance from the Cron Trigger in wrangler.jsonc
+  // Runs scheduled publishing and maintenance from the scheduled trigger in cloudflare.config.ts
   scheduled: createScheduledHandler(),
 } satisfies ExportedHandler;

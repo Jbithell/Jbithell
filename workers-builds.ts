@@ -27,6 +27,8 @@ import { delimiter, join } from "node:path";
  *   CLOUDFLARE_API_TOKEN=... npx emdash migrate --status --cloudflare-config cloudflare.config.ts
  */
 const PRODUCTION_DATABASE_FINGERPRINT =
+  // A hash of those two IDs, not a secret
+  // pragma: allowlist nextline secret
   "aaad5e432b9da4c9cecd7d70adb0dab1bc4c70e64a1a29a456b3265f75e7f7eb";
 
 // Exit codes of `emdash migrate --check`

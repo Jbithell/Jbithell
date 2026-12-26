@@ -5,7 +5,8 @@ import { bindings, defineConfig, triggers } from "cf/config";
  * https://developers.cloudflare.com/cf/projects/cloudflare-config/
  */
 export default defineConfig({
-  // Saves cf looking it up, so the Workers Builds token needs fewer permissions
+  // Saves cf looking it up, so the Workers Builds token needs fewer permissions. It isn't a secret
+  // pragma: allowlist nextline secret
   accountId: "45bac1175cf5fafe9dffbeb41ecea928",
   worker: {
     name: "jbithellcom",

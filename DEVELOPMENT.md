@@ -63,9 +63,9 @@ Workers Builds builds and deploys every push to `main`, and every publish in EmD
 | --- | --- | --- |
 | Build command | None | Both commands below build the site themselves |
 | Deploy command | `npm run ci:deploy` | For `main`. Applies EmDash's database migrations to the production database, prerenders the site from it, deploys it, then checks that the database matches |
-| Preview command | `npm run ci:preview` | For other branches. Builds the branch and deploys it as a [Preview](https://developers.cloudflare.com/workers/previews/), with its own URL |
+| Version command | `npm run ci:preview` | For other branches. Builds the branch and uploads it as a version with a [preview URL](https://developers.cloudflare.com/workers/versions-and-deployments/version-urls/), without deploying it |
 
-Only the deploy command migrates the database. Previews share the production database, so a branch that needs a migration, such as one updating EmDash, can't be previewed until it's merged: its build stops rather than migrating production. The Worker never migrates the database itself (`migrations` in `astro.config.mjs`), and answers 503 while migrations are pending.
+Only the deploy command migrates the database. Previews use the production settings and database, so a branch that needs a migration, such as one updating EmDash, can't be previewed until it's merged: its build stops rather than migrating production. The Worker never migrates the database itself (`migrations` in `astro.config.mjs`), and answers 503 while migrations are pending.
 
 To set it up, in the Cloudflare dashboard under **Workers & Pages > jbithellcom > Settings**:
 
@@ -89,7 +89,7 @@ On a new environment, create the D1 database with `npx cf d1 create --name jbith
 
 Notes:
 
-- The Worker serves jbithell.com and www.jbithell.com as custom domains (`domains` in `cloudflare.config.ts`), and www redirects to jbithell.com (the Redirect Rule above and `src/outer-middleware.ts`). The production `workers.dev` address is turned off. Previews of other branches use the production D1 database and R2 bucket, so publishing in a preview's admin changes the live site. `EMDASH_SITE_URL` pins sign-in to https://jbithell.com, so set up and edit content there.
+- The Worker serves jbithell.com and www.jbithell.com as custom domains (`domains` in `cloudflare.config.ts`), and www redirects to jbithell.com (the Redirect Rule above and `src/outer-middleware.ts`). The production `workers.dev` address is turned off. Preview URLs stay on for each version and branch, and use the production D1 database and R2 bucket, so publishing in a preview's admin changes the live site. The Worker uses these rather than [Worker Previews](https://developers.cloudflare.com/workers/previews/), which have their own settings and can't be switched back from. `EMDASH_SITE_URL` pins sign-in to https://jbithell.com, so set up and edit content there.
 - The Worker runs next to the D1 primary (`placement` in `cloudflare.config.ts`), set to London (`aws:eu-west-2`) for a database in Western Europe. Check the database's location under **Storage & databases > D1** in the dashboard and change the region if it's elsewhere. Don't enable D1 read replicas alongside this.
 - Pages the Worker renders, such as the 404 page and the admin, can exceed Workers Free's [10 ms CPU limit](https://developers.cloudflare.com/workers/platform/limits/#cpu-time) and fail with "Worker exceeded CPU time limit". Add any new public page as a prerendered page (`export const prerender = true`).
 - `EMDASH_ENCRYPTION_KEY` only protects plugin secrets. Before adding a plugin that stores secrets, set it with `npx emdash secrets generate` and `npx cf workers secrets update EMDASH_ENCRYPTION_KEY --worker jbithellcom`, and keep a copy.

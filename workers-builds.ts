@@ -4,15 +4,15 @@
  *   node workers-builds.ts deploy   Deploy command, for the production branch. Applies EmDash's
  *                                   database migrations, prerenders the site from the production
  *                                   database, then deploys it
- *   node workers-builds.ts preview  Preview command, for every other branch. Builds the site and
- *                                   deploys it as a Preview, with its own URL
+ *   node workers-builds.ts preview  Version command, for every other branch. Builds the site and
+ *                                   uploads it as a version with a preview URL, without deploying it
  *
  * Workers Builds has no build command, as both of these build the site themselves.
  *
  * EmDash's migrations are applied here rather than by the Worker (see `migrations` in
  * astro.config.mjs), so the database is migrated before the site is prerendered from it and before
- * the new code is deployed. Only the deploy command migrates it: Previews share the production
- * database, so the preview command stops if its branch needs a migration that isn't applied yet.
+ * the new code is deployed. Only the deploy command migrates it: previews share the production
+ * database, so the version command stops if its branch needs a migration that isn't applied yet.
  *
  * Migrating needs a CLOUDFLARE_API_TOKEN build secret that can edit D1.
  */
@@ -102,8 +102,10 @@ function preview() {
       "\n⚠ The production database has migrations from a newer version of EmDash than this branch uses. Merge the production branch into it if the preview misbehaves.",
     );
   }
-  // Builds the site as a Preview, then deploys it
-  run("cf", ["previews", "deploy"]);
+  // Builds the site, then uploads it as a version that isn't deployed. Its preview URL uses the
+  // production settings and bindings. This isn't `cf previews deploy`, as the Worker hasn't been
+  // switched to Worker Previews, which can't be undone and need their own settings
+  run("cf", ["workers", "versions", "create"]);
 }
 
 if (!process.env.WORKERS_CI) {
